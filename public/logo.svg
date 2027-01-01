@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="25.6" y1="10.8" x2="94.4" y2="109.2" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f382ce" />
+      <stop offset="72%" stop-color="#9685ff" />
+      <stop offset="100%" stop-color="#6ca9ff" />
+    </linearGradient>
+    <radialGradient id="sheen" cx="30%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <filter id="star-shadow" x="14" y="16" width="92" height="94" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#3c1b7a" flood-opacity="0.24" />
+    </filter>
+  </defs>
+
+  <rect width="120" height="120" rx="28" fill="url(#bg)" />
+  <rect width="120" height="120" rx="28" fill="url(#sheen)" />
+  <rect x="0.75" y="0.75" width="118.5" height="118.5" rx="27.25" stroke="#ffffff" stroke-opacity="0.24" stroke-width="1.5" />
+
+  <!-- Main Uninote four-point sparkle -->
+  <path
+    filter="url(#star-shadow)"
+    fill="#ffffff"
+    d="M60 22 Q63.2 56.8 98 60 Q63.2 63.2 60 98 Q56.8 63.2 22 60 Q56.8 56.8 60 22 Z"
+  />
+
+  <!-- Companion accent sparkles -->
+  <path
+    fill="#ffffff"
+    fill-opacity="0.9"
+    d="M89 23 Q90.1 30.9 98 32 Q90.1 33.1 89 41 Q87.9 33.1 80 32 Q87.9 30.9 89 23 Z"
+  />
+  <path
+    fill="#ffffff"
+    fill-opacity="0.72"
+    d="M32 82 Q32.7 86.3 37 87 Q32.7 87.7 32 92 Q31.3 87.7 27 87 Q31.3 86.3 32 82 Z"
+  />
+</svg>
