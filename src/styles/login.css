@@ -155,7 +155,18 @@ body {
   text-align: center;
   color: var(--muted);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.65;
+}
+
+.login-footnote a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-footnote a:hover {
+  color: var(--text);
+  text-decoration: underline;
 }
 
 .login-card .rainbow {

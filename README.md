@@ -10,6 +10,8 @@ Web port of the TinyJS **Uninote** desktop app, built with **Vite**, **Alpine.js
 - **`/profile`** — Account summary, workspace counts, and personal REST API key management (reveal, copy, and regenerate)
 - **`/docs`** — Read-only Redoc documentation for the `/api/v1/` REST API (with downloadable [openapi.yaml](docs/openapi.yaml))
 - **`/admin`** — Password-protected admin overview showing total users, notebooks, notes, and the latest 10 sign-in events
+- **`/privacy`** — Public Privacy Policy
+- **`/terms`** — Public Terms of Service
 
 ## REST API (`/api/v1/`)
 

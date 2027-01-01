@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const saved = localStorage.getItem('uninote-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#f3eaff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Terms of Service — Uninote</title>
+  </head>
+  <body>
+    <div class="legal-shell">
+      <header class="legal-nav">
+        <a href="/" class="brand">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>Uninote</span>
+        </a>
+        <div class="legal-nav-actions">
+          <div class="theme-switch" role="group" aria-label="Theme">
+            <button
+              type="button"
+              class="sun"
+              data-theme-btn="light"
+              aria-pressed="false"
+              aria-label="Light theme"
+              title="Light theme"
+            >☼</button>
+            <button
+              type="button"
+              class="moon"
+              data-theme-btn="dark"
+              aria-pressed="false"
+              aria-label="Dark theme"
+              title="Dark theme"
+            >☾</button>
+          </div>
+          <a href="/" class="legal-nav-link">Home</a>
+          <a href="/login" class="legal-nav-link">Log in</a>
+        </div>
+      </header>
+
+      <main class="legal-card">
+        <span class="legal-kicker">Legal</span>
+        <h1>Terms of Service</h1>
+        <p class="legal-updated">Last updated: January 1, 2027</p>
+
+        <p>
+          By accessing or using Uninote (<strong>uninote.raymondcamden.com</strong>), you agree to these Terms of Service. If you do not agree with these terms, please do not use the service.
+        </p>
+
+        <h2>1. The Service</h2>
+        <p>
+          Uninote is a web-based note-taking application and personal REST API operated by Raymond Camden. It allows you to create, organize, search, and manage private notebooks and notes synced to your account.
+        </p>
+
+        <h2>2. Accounts and Security</h2>
+        <ul>
+          <li>You sign in to Uninote using your Google account via Google Identity Services.</li>
+          <li>You are responsible for maintaining the security of your Google account and any personal REST API key you generate on your <a href="/profile">Profile</a> page.</li>
+          <li>If you believe your API key has been compromised, you should regenerate it immediately from your Profile page.</li>
+        </ul>
+
+        <h2>3. Your Content</h2>
+        <p>
+          You retain full ownership of all notebooks and notes you create in Uninote. You grant Uninote only the limited permission necessary to store, process, display, and sync your content to provide the service to you. Please review our <a href="/privacy">Privacy Policy</a> for details on how your data is handled.
+        </p>
+
+        <h2>4. Acceptable Use</h2>
+        <p>When using Uninote or its REST API, you agree not to:</p>
+        <ul>
+          <li>Use the service for any unlawful purpose or to store unlawful content.</li>
+          <li>Attempt to access, interfere with, or compromise other users' accounts, data, or the underlying infrastructure.</li>
+          <li>Abuse, overload, or disrupt the web app or REST API through excessive automated traffic.</li>
+        </ul>
+
+        <h2>5. Service Availability and Changes</h2>
+        <p>
+          Uninote is provided as a personal web application. We may modify, suspend, or discontinue features or the service at any time. While we aim to keep the service reliable, we recommend keeping your own backups of any critical notes.
+        </p>
+
+        <h2>6. Disclaimer and Limitation of Liability</h2>
+        <p>
+          Uninote is provided <strong>"as is"</strong> and <strong>"as available"</strong>, without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or uninterrupted availability. To the maximum extent permitted by law, the operator of Uninote shall not be liable for any indirect, incidental, consequential, or data-loss damages arising from your use of the service.
+        </p>
+
+        <h2>7. Termination</h2>
+        <p>
+          You may stop using Uninote at any time and may request deletion of your account and notes by contacting us. We reserve the right to suspend or terminate accounts that violate these Terms of Service or threaten the security or availability of the service.
+        </p>
+
+        <h2>8. Changes to These Terms</h2>
+        <p>
+          We may update these Terms of Service occasionally. Continued use of Uninote after changes are posted constitutes acceptance of the updated terms.
+        </p>
+
+        <h2>9. Contact</h2>
+        <p>
+          Questions about these Terms of Service can be sent to Raymond Camden at <a href="mailto:raymondcamden@gmail.com">raymondcamden@gmail.com</a>.
+        </p>
+      </main>
+
+      <footer class="legal-footer">
+        <nav aria-label="Legal and site links">
+          <a href="/">Home</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/terms" aria-current="page">Terms of Service</a>
+          <a href="/login">Log in</a>
+        </nav>
+      </footer>
+    </div>
+    <script type="module" src="/src/legal.js"></script>
+  </body>
+</html>

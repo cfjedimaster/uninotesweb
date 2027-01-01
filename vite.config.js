@@ -22,6 +22,10 @@ function createCleanRoutesPlugin() {
         req.url = `/docs/index.html${suffix}`
       } else if (pathname === '/admin' || pathname === '/admin/') {
         req.url = `/admin/index.html${suffix}`
+      } else if (pathname === '/privacy' || pathname === '/privacy/') {
+        req.url = `/privacy/index.html${suffix}`
+      } else if (pathname === '/terms' || pathname === '/terms/') {
+        req.url = `/terms/index.html${suffix}`
       }
       next()
     })
@@ -69,7 +73,9 @@ export default defineConfig(({ command, mode }) => {
           notes: resolve(rootDir, 'notes/index.html'),
           profile: resolve(rootDir, 'profile/index.html'),
           docs: resolve(rootDir, 'docs/index.html'),
-          admin: resolve(rootDir, 'admin/index.html')
+          admin: resolve(rootDir, 'admin/index.html'),
+          privacy: resolve(rootDir, 'privacy/index.html'),
+          terms: resolve(rootDir, 'terms/index.html')
         }
       }
     }
