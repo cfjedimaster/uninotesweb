@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import netlify from '@netlify/vite-plugin'
@@ -10,12 +11,17 @@ function createCleanRoutesPlugin() {
     server.middlewares.use((req, _res, next) => {
       if (!req.url) return next()
       const [pathname, query] = req.url.split('?')
+      const suffix = query ? `?${query}` : ''
       if (pathname === '/login' || pathname === '/login/') {
-        req.url = `/login/index.html${query ? `?${query}` : ''}`
+        req.url = `/login/index.html${suffix}`
       } else if (pathname === '/notes' || pathname === '/notes/') {
-        req.url = `/notes/index.html${query ? `?${query}` : ''}`
+        req.url = `/notes/index.html${suffix}`
+      } else if (pathname === '/profile' || pathname === '/profile/') {
+        req.url = `/profile/index.html${suffix}`
+      } else if (pathname === '/docs' || pathname === '/docs/') {
+        req.url = `/docs/index.html${suffix}`
       } else if (pathname === '/admin' || pathname === '/admin/') {
-        req.url = `/admin/index.html${query ? `?${query}` : ''}`
+        req.url = `/admin/index.html${suffix}`
       }
       next()
     })
@@ -25,6 +31,20 @@ function createCleanRoutesPlugin() {
     name: 'uninote-clean-routes',
     configureServer: attachCleanRoutes,
     configurePreviewServer: attachCleanRoutes
+  }
+}
+
+function emitOpenApiSpecPlugin() {
+  return {
+    name: 'uninote-emit-openapi-spec',
+    generateBundle() {
+      const source = readFileSync(resolve(rootDir, 'docs/openapi.yaml'), 'utf8')
+      this.emitFile({
+        type: 'asset',
+        fileName: 'docs/openapi.yaml',
+        source
+      })
+    }
   }
 }
 
@@ -40,13 +60,15 @@ export default defineConfig(({ command, mode }) => {
 
   return {
     appType: 'mpa',
-    plugins: [netlify(), createCleanRoutesPlugin()],
+    plugins: [netlify(), createCleanRoutesPlugin(), emitOpenApiSpecPlugin()],
     build: {
       rollupOptions: {
         input: {
           main: resolve(rootDir, 'index.html'),
           login: resolve(rootDir, 'login/index.html'),
           notes: resolve(rootDir, 'notes/index.html'),
+          profile: resolve(rootDir, 'profile/index.html'),
+          docs: resolve(rootDir, 'docs/index.html'),
           admin: resolve(rootDir, 'admin/index.html')
         }
       }

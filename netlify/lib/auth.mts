@@ -2,6 +2,7 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
 import type { Context } from "@netlify/functions"
 import { createRemoteJWKSet, jwtVerify } from "jose"
 import { db } from "./db.mts"
+import { getUserByApiKey } from "./users-repo.mts"
 
 export const SESSION_COOKIE_NAME = "uninote_session"
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30 // 30 days
@@ -16,14 +17,53 @@ export interface SessionUser {
   email: string
 }
 
-export function jsonResponse(data: unknown, status = 200): Response {
+export function jsonResponse(
+  data: unknown,
+  status = 200,
+  extraHeaders: Record<string, string> = {}
+): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "no-store"
+      "Cache-Control": "no-store",
+      ...extraHeaders
     }
   })
+}
+
+export function extractApiKey(req: Request): string | null {
+  const authHeader = req.headers.get("authorization")
+  if (authHeader) {
+    const match = authHeader.match(/^Bearer\s+(.+)$/i)
+    if (match?.[1]?.trim()) {
+      return match[1].trim()
+    }
+  }
+
+  const apiKeyHeader = req.headers.get("x-api-key")
+  if (apiKeyHeader?.trim()) {
+    return apiKeyHeader.trim()
+  }
+
+  return null
+}
+
+export async function getApiKeyUser(req: Request): Promise<SessionUser | null> {
+  const rawKey = extractApiKey(req)
+  if (!rawKey) return null
+  return getUserByApiKey(rawKey)
+}
+
+export function unauthorizedApiResponse(): Response {
+  return jsonResponse(
+    {
+      error:
+        "Unauthorized. Provide a valid API key via Authorization: Bearer <key> or X-API-Key header."
+    },
+    401,
+    { "WWW-Authenticate": 'Bearer realm="Uninote REST API"' }
+  )
 }
 
 export function isUuid(value: unknown): value is string {

@@ -1,0 +1,476 @@
+openapi: 3.0.3
+info:
+  title: Uninote REST API
+  version: 1.0.0
+  description: |
+    REST API for managing your Uninote notebooks and notes programmatically.
+
+    ### Authentication
+    Every endpoint requires an API key generated on your [Profile](/profile) page.
+    Pass your key using either of these request headers:
+    - `Authorization: Bearer <your-api-key>`
+    - `X-API-Key: <your-api-key>`
+
+    Regenerating your API key on `/profile` immediately revokes the previous key.
+
+servers:
+  - url: https://uninote.raymondcamden.com
+    description: Production
+  - url: http://localhost:5173
+    description: Local development
+
+tags:
+  - name: Notebooks
+    description: Create, list, read, rename, and delete notebooks.
+  - name: Notes
+    description: Create, list, read, update, move, and delete notes.
+
+security:
+  - bearerAuth: []
+  - apiKeyHeader: []
+
+paths:
+  /api/v1/notebooks:
+    get:
+      tags: [Notebooks]
+      summary: List notebooks
+      description: Returns all notebooks belonging to the authenticated user, ordered by creation time ascending.
+      operationId: listNotebooks
+      responses:
+        '200':
+          description: List of notebooks.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notebook'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Notebooks]
+      summary: Create a notebook
+      description: Creates a new notebook for the authenticated user.
+      operationId: createNotebook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotebookInput'
+      responses:
+        '201':
+          description: Notebook created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notebook'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/notebooks/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags: [Notebooks]
+      summary: Get a notebook
+      description: Returns a single notebook by ID, including its current note count.
+      operationId: getNotebook
+      responses:
+        '200':
+          description: Notebook details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notebook'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Notebooks]
+      summary: Replace a notebook
+      description: Updates the notebook name.
+      operationId: replaceNotebook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotebookInput'
+      responses:
+        '200':
+          description: Updated notebook.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notebook'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Notebooks]
+      summary: Update a notebook
+      description: Partially updates a notebook (currently its name).
+      operationId: updateNotebook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotebookInput'
+      responses:
+        '200':
+          description: Updated notebook.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notebook'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Notebooks]
+      summary: Delete a notebook
+      description: Deletes a notebook and permanently removes all notes inside it.
+      operationId: deleteNotebook
+      responses:
+        '204':
+          description: Notebook deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/notes:
+    get:
+      tags: [Notes]
+      summary: List notes
+      description: Returns notes belonging to the authenticated user, ordered by most recently updated first. Optionally filter by `notebookId`.
+      operationId: listNotes
+      parameters:
+        - name: notebookId
+          in: query
+          required: false
+          description: Optional notebook UUID to filter notes to a single notebook.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: List of notes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Notes]
+      summary: Create a note
+      description: Creates a new note inside an existing notebook owned by the authenticated user.
+      operationId: createNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNoteInput'
+      responses:
+        '201':
+          description: Note created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/notes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+    get:
+      tags: [Notes]
+      summary: Get a note
+      description: Returns a single note by ID.
+      operationId: getNote
+      responses:
+        '200':
+          description: Note details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Notes]
+      summary: Replace a note
+      description: Replaces a note's title and content, and optionally moves it to another notebook.
+      operationId: replaceNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceNoteInput'
+      responses:
+        '200':
+          description: Updated note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Notes]
+      summary: Update a note
+      description: Partially updates a note's title, content, and/or notebook. At least one field must be provided.
+      operationId: updateNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchNoteInput'
+      responses:
+        '200':
+          description: Updated note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Note'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Notes]
+      summary: Delete a note
+      description: Permanently deletes a note by ID.
+      operationId: deleteNote
+      responses:
+        '204':
+          description: Note deleted.
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Pass your Uninote API key in the `Authorization` header as `Bearer <api-key>`.
+    apiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Alternative header for passing your Uninote API key directly.
+
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      description: UUID of the resource.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters or JSON payload.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Invalid JSON payload.
+    Unauthorized:
+      description: Missing or invalid API key.
+      headers:
+        WWW-Authenticate:
+          description: Authentication challenge header.
+          schema:
+            type: string
+            example: Bearer realm="Uninote REST API"
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: 'Unauthorized. Provide a valid API key via Authorization: Bearer <key> or X-API-Key header.'
+    NotFound:
+      description: The requested resource does not exist or does not belong to the authenticated user.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: Notebook not found.
+
+  schemas:
+    Notebook:
+      type: object
+      required:
+        - id
+        - name
+        - noteCount
+        - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 7b4e4c4a-9f1a-4c32-8a9e-3d9c5f2c1b0a
+        name:
+          type: string
+          example: Personal
+        noteCount:
+          type: integer
+          minimum: 0
+          example: 4
+        createdAt:
+          type: string
+          format: date-time
+          example: '2027-01-01T16:36:35.000Z'
+
+    NotebookInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Display name for the notebook (must be non-empty after trimming whitespace).
+          example: Project Ideas
+
+    Note:
+      type: object
+      required:
+        - id
+        - notebookId
+        - title
+        - content
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: 2f61b8d3-5d7a-4b10-9e77-4b65f2a2a9e1
+        notebookId:
+          type: string
+          format: uuid
+          example: 7b4e4c4a-9f1a-4c32-8a9e-3d9c5f2c1b0a
+        title:
+          type: string
+          example: Weekend trip packing list
+        content:
+          type: string
+          example: Camera, rain shell, thermos, and offline trail maps.
+        createdAt:
+          type: string
+          format: date-time
+          example: '2027-01-01T17:10:00.000Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2027-01-01T18:20:00.000Z'
+
+    CreateNoteInput:
+      type: object
+      required:
+        - notebookId
+      properties:
+        notebookId:
+          type: string
+          format: uuid
+          description: ID of the target notebook.
+          example: 7b4e4c4a-9f1a-4c32-8a9e-3d9c5f2c1b0a
+        title:
+          type: string
+          default: ''
+          example: Weekend trip packing list
+        content:
+          type: string
+          default: ''
+          example: Camera, rain shell, thermos, and offline trail maps.
+
+    ReplaceNoteInput:
+      type: object
+      required:
+        - title
+        - content
+      properties:
+        title:
+          type: string
+          example: Weekend trip packing list
+        content:
+          type: string
+          example: Updated packing checklist.
+        notebookId:
+          type: string
+          format: uuid
+          description: Optional notebook ID to move the note into another notebook.
+          example: 7b4e4c4a-9f1a-4c32-8a9e-3d9c5f2c1b0a
+
+    PatchNoteInput:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          example: Weekend trip checklist
+        content:
+          type: string
+          example: Added extra socks and headlamp.
+        notebookId:
+          type: string
+          format: uuid
+          description: Move the note to another notebook owned by you.
+          example: 7b4e4c4a-9f1a-4c32-8a9e-3d9c5f2c1b0a
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: Note not found.

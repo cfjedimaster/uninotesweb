@@ -6,8 +6,21 @@ Web port of the TinyJS **Uninote** desktop app, built with **Vite**, **Alpine.js
 
 - **`/`** — Marketing landing page (auto-redirects to `/notes` when signed in)
 - **`/login`** — Google sign-in card (auto-redirects to `/notes` when signed in)
-- **`/notes`** — Uninote three-pane workspace (seeds a default `Personal` notebook on first signup and includes a sidebar **Log out** button)
+- **`/notes`** — Uninote three-pane workspace (seeds a default `Personal` notebook on first signup and includes sidebar links to **Profile** and **Log out**)
+- **`/profile`** — Account summary, workspace counts, and personal REST API key management (reveal, copy, and regenerate)
+- **`/docs`** — Read-only Redoc documentation for the `/api/v1/` REST API (with downloadable [openapi.yaml](docs/openapi.yaml))
 - **`/admin`** — Password-protected admin overview showing total users, notebooks, notes, and the latest 10 sign-in events
+
+## REST API (`/api/v1/`)
+
+Authenticated via `Authorization: Bearer <api-key>` or `X-API-Key: <api-key>` (keys are managed on `/profile`):
+
+- `GET /api/v1/notebooks`, `POST /api/v1/notebooks`
+- `GET /api/v1/notebooks/:id`, `PUT /api/v1/notebooks/:id`, `PATCH /api/v1/notebooks/:id`, `DELETE /api/v1/notebooks/:id`
+- `GET /api/v1/notes` (optional `?notebookId=<uuid>`), `POST /api/v1/notes`
+- `GET /api/v1/notes/:id`, `PUT /api/v1/notes/:id`, `PATCH /api/v1/notes/:id`, `DELETE /api/v1/notes/:id`
+
+See `/docs` (or `docs/openapi.yaml`) for full schemas and status codes.
 
 ---
 

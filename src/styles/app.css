@@ -287,6 +287,24 @@ body {
   gap: 7px;
 }
 
+.account-link {
+  flex: 1;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.account-link:hover {
+  background: var(--hover);
+}
+
+.account-link:hover .account-email {
+  color: var(--text);
+}
+
 .account-avatar {
   width: 24px;
   height: 24px;

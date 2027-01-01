@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3eaff" />
+    <script>
+      try {
+        const saved = localStorage.getItem('uninote-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolved = saved === 'light' || saved === 'dark' ? saved : (prefersDark ? 'dark' : 'light');
+        if (saved === 'light' || saved === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+          document.documentElement.dataset.theme = saved;
+        }
+        document.querySelector('meta[name="theme-color"]').content = resolved === 'dark' ? '#21183a' : '#f3eaff';
+      } catch {}
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Profile — Uninote</title>
+  </head>
+  <body>
+    <div class="profile-shell" x-data="profilePage" x-cloak x-show="ready">
+      <div class="profile-container">
+        <header class="profile-nav">
+          <div class="profile-brand-group">
+            <a href="/notes" class="brand">
+              <span class="brand-mark" aria-hidden="true">✦</span>
+              <span>Uninote</span>
+            </a>
+            <span class="profile-pill">Profile</span>
+          </div>
+
+          <div class="profile-nav-actions">
+            <a href="/notes" class="nav-link-btn">← Back to notes</a>
+            <div class="theme-switch" role="group" aria-label="Theme">
+              <button type="button" class="sun" :class="{ 'selected-theme': theme === 'light' }"
+                :aria-pressed="theme === 'light'" aria-label="Light theme" title="Light theme"
+                @click="setTheme('light')">☼</button>
+              <button type="button" class="moon" :class="{ 'selected-theme': theme === 'dark' }"
+                :aria-pressed="theme === 'dark'" aria-label="Dark theme" title="Dark theme"
+                @click="setTheme('dark')">☾</button>
+            </div>
+            <button type="button" class="profile-action-btn logout-btn" @click="logout" :disabled="loggingOut">
+              <span x-text="loggingOut ? '…' : 'Log out'"></span>
+            </button>
+          </div>
+        </header>
+
+        <main class="profile-main">
+          <p class="profile-alert profile-error" role="alert" aria-live="polite"
+            x-show="errorMessage" x-text="errorMessage"></p>
+
+          <section class="profile-card account-summary-card" aria-labelledby="account-heading">
+            <div class="rainbow" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+
+            <div class="account-summary-header">
+              <span class="profile-avatar" aria-hidden="true" x-text="userInitial"></span>
+              <div class="account-summary-meta">
+                <h1 id="account-heading" x-text="profile?.email || 'Your account'"></h1>
+                <p class="member-since" x-show="profile?.createdAt">
+                  Member since <span x-text="formatDate(profile?.createdAt)"></span>
+                </p>
+              </div>
+            </div>
+
+            <div class="stats-grid" aria-label="Workspace statistics">
+              <article class="stat-card">
+                <div class="stat-label">
+                  <span class="dot pink" aria-hidden="true"></span>
+                  <span>Notebooks</span>
+                </div>
+                <p class="stat-value" x-text="(profile?.notebookCount ?? 0).toLocaleString()"></p>
+              </article>
+
+              <article class="stat-card">
+                <div class="stat-label">
+                  <span class="dot mint" aria-hidden="true"></span>
+                  <span>Notes</span>
+                </div>
+                <p class="stat-value" x-text="(profile?.noteCount ?? 0).toLocaleString()"></p>
+              </article>
+            </div>
+          </section>
+
+          <section class="profile-card api-key-card" aria-labelledby="api-key-heading">
+            <div class="api-key-header">
+              <div>
+                <h2 id="api-key-heading">REST API Key</h2>
+                <p class="api-key-description">
+                  Authenticate requests to <code>/api/v1/</code> using
+                  <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code>.
+                  Keep this key private—it grants full read and write access to your notebooks and notes.
+                </p>
+              </div>
+              <a href="/docs" class="docs-link">API docs →</a>
+            </div>
+
+            <div class="api-key-box">
+              <code
+                class="api-key-value"
+                :class="{ 'is-obscured': !keyVisible }"
+                x-text="displayedApiKey"
+                aria-label="REST API key"
+              ></code>
+
+              <div class="api-key-controls">
+                <button
+                  type="button"
+                  class="key-btn"
+                  :aria-pressed="keyVisible"
+                  :aria-label="keyVisible ? 'Hide API key' : 'Reveal API key'"
+                  :disabled="!profile?.apiKey"
+                  @click="toggleKeyVisibility"
+                >
+                  <span x-text="keyVisible ? 'Hide' : 'Reveal'"></span>
+                </button>
+
+                <button
+                  type="button"
+                  class="key-btn key-btn-primary"
+                  :disabled="!profile?.apiKey"
+                  @click="copyApiKey"
+                >
+                  <span x-text="copied ? '✓ Copied' : 'Copy'"></span>
+                </button>
+              </div>
+            </div>
+
+            <p class="profile-alert profile-notice" role="status" aria-live="polite"
+              x-show="statusMessage" x-text="statusMessage"></p>
+
+            <div class="api-key-footer">
+              <p class="key-meta" x-show="profile?.apiKeyCreatedAt">
+                Key created <span x-text="formatDateTime(profile?.apiKeyCreatedAt)"></span>
+              </p>
+              <button
+                type="button"
+                class="regenerate-btn"
+                :disabled="regenerating || !profile?.apiKey"
+                @click="openRegenerateDialog"
+              >
+                <span x-text="regenerating ? 'Regenerating…' : 'Regenerate key'"></span>
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <dialog class="confirm-dialog" aria-labelledby="regenerate-dialog-title" x-ref="regenerateDialog">
+        <div class="confirm-dialog-body">
+          <h2 id="regenerate-dialog-title">Regenerate API key?</h2>
+          <p>
+            This will immediately revoke your current REST API key. Any scripts or integrations using the old key will receive <code>401 Unauthorized</code> until updated.
+          </p>
+          <div class="confirm-dialog-actions">
+            <button type="button" class="dialog-cancel" autofocus @click="$refs.regenerateDialog.close()">
+              Cancel
+            </button>
+            <button type="button" class="dialog-danger" :disabled="regenerating" @click="confirmRegenerate">
+              <span x-text="regenerating ? 'Regenerating…' : 'Regenerate key'"></span>
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </div>
+    <script type="module" src="/src/profile.js"></script>
+  </body>
+</html>

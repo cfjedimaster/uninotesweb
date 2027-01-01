@@ -1,15 +1,6 @@
 import type { Config, Context } from "@netlify/functions"
 import { getSessionUser, jsonResponse } from "../lib/auth.mts"
-import { db } from "../lib/db.mts"
-
-interface NoteRow {
-  id: string
-  notebook_id: string
-  title: string
-  content: string
-  created_at: Date | string
-  updated_at: Date | string
-}
+import { searchNotes } from "../lib/notes-repo.mts"
 
 export default async (req: Request, context: Context) => {
   if (req.method !== "GET") {
@@ -26,22 +17,15 @@ export default async (req: Request, context: Context) => {
     return jsonResponse([])
   }
 
-  const rows = await db.sql<NoteRow>`
-    SELECT id, notebook_id, title, content, created_at, updated_at
-    FROM public.notes
-    WHERE user_id = ${user.id}
-      AND fts @@ websearch_to_tsquery('english', ${query})
-    ORDER BY updated_at DESC, id DESC
-  `
-
+  const notes = await searchNotes(user.id, query)
   return jsonResponse(
-    rows.map(row => ({
-      id: row.id,
-      notebookId: row.notebook_id,
-      title: row.title ?? "",
-      content: row.content ?? "",
-      created: row.created_at,
-      updatedAt: row.updated_at
+    notes.map(note => ({
+      id: note.id,
+      notebookId: note.notebookId,
+      title: note.title,
+      content: note.content,
+      created: note.createdAt,
+      updatedAt: note.updatedAt
     }))
   )
 }

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f3eaff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>REST API Docs — Uninote</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Avenir Next', Avenir, system-ui, -apple-system, sans-serif;
+        background: #ffffff;
+        color: #281b4b;
+      }
+
+      .docs-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 10px 22px;
+        background: #f3eaff;
+        border-bottom: 1px solid #d9c6f5;
+      }
+
+      .docs-brand-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .docs-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #c86be8;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: -0.6px;
+        text-decoration: none;
+      }
+
+      .docs-brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 18px;
+        line-height: 1;
+        background: linear-gradient(145deg, #f382ce, #9685ff 72%, #6ca9ff);
+        box-shadow: 0 4px 10px rgb(161 109 221 / 18%);
+      }
+
+      .docs-pill {
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid #d9c6f5;
+        color: #6b5599;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+
+      .docs-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .docs-nav-link {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        background: #ffffff;
+        border: 1px solid #e7dafa;
+        color: #281b4b;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .docs-nav-link:hover {
+        background: #efe4ff;
+      }
+
+      .docs-nav-link.primary {
+        border: 0;
+        color: #ffffff;
+        background: linear-gradient(110deg, #f178cf, #768aff);
+      }
+
+      .docs-nav-link.primary:hover {
+        filter: brightness(1.06);
+      }
+
+      #redoc-container {
+        min-height: calc(100vh - 54px);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="docs-topbar">
+      <div class="docs-brand-group">
+        <a href="/" class="docs-brand">
+          <span class="docs-brand-mark" aria-hidden="true">✦</span>
+          <span>Uninote</span>
+        </a>
+        <span class="docs-pill">REST API Docs</span>
+      </div>
+
+      <nav class="docs-actions" aria-label="Documentation links">
+        <a href="/notes" class="docs-nav-link">Notes</a>
+        <a href="/profile" class="docs-nav-link">API Key &amp; Profile</a>
+        <a href="/docs/openapi.yaml" download="uninote-openapi.yaml" class="docs-nav-link primary">
+          Download openapi.yaml
+        </a>
+      </nav>
+    </header>
+
+    <main id="redoc-container"></main>
+
+    <script src="https://cdn.redoc.ly/redoc/latest/bundles/redoc.standalone.js"></script>
+    <script>
+      Redoc.init(
+        '/docs/openapi.yaml',
+        {
+          scrollYOffset: 54,
+          hideDownloadButton: true,
+          expandResponses: '200,201',
+          theme: {
+            colors: {
+              primary: {
+                main: '#8a5cf6'
+              },
+              text: {
+                primary: '#281b4b',
+                secondary: '#6b5599'
+              }
+            },
+            typography: {
+              fontFamily: "'Avenir Next', Avenir, system-ui, -apple-system, sans-serif",
+              headings: {
+                fontFamily: "'Avenir Next', Avenir, system-ui, -apple-system, sans-serif",
+                fontWeight: '800'
+              },
+              code: {
+                fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
+              }
+            },
+            sidebar: {
+              backgroundColor: '#fbf8ff',
+              textColor: '#281b4b',
+              activeTextColor: '#8a5cf6'
+            },
+            rightPanel: {
+              backgroundColor: '#21183a'
+            }
+          }
+        },
+        document.getElementById('redoc-container')
+      )
+    </script>
+  </body>
+</html>

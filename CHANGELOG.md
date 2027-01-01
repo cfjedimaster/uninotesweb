@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- **REST API (`/api/v1/`)**:
+  - Added API-key-authenticated CRUD endpoints for notebooks (`/api/v1/notebooks`, `/api/v1/notebooks/:id`) and notes (`/api/v1/notes` with optional `?notebookId=` filter, `/api/v1/notes/:id`), supporting `GET`, `POST`, `PUT`, `PATCH`, and `DELETE`.
+  - Accepts authentication via `Authorization: Bearer <api-key>` or `X-API-Key: <api-key>` on every endpoint, returning `401 Unauthorized` with a `WWW-Authenticate` header when missing or invalid.
+  - Added Postgres migration `20270101185711_add_user_api_keys` adding `api_key` and `api_key_created_at` columns with a unique partial index (`users_api_key_idx`) on `public.users`.
+- **User profile page (`/profile`)**:
+  - Added a signed-in `/profile` page displaying account email, member-since date, notebook/note counts, and personal REST API key management (obscured by default with **Reveal/Hide**, **Copy**, and confirmation-gated **Regenerate key** actions) backed by `/api/profile` and `/api/profile/api-key`.
+  - Linked the user avatar/email in the `/notes` sidebar directly to `/profile`.
+- **REST API documentation (`/docs`)**:
+  - Added an OpenAPI `3.0.3` specification (`docs/openapi.yaml`) and a hosted read-only Redoc documentation page (`docs/index.html`) with a direct spec download link.
+
+### Changed
+- **Shared backend data layer**:
+  - Extracted database queries into shared repository modules (`netlify/lib/notebooks-repo.mts`, `netlify/lib/notes-repo.mts`, and `netlify/lib/users-repo.mts`) and refactored the existing site functions (`/api/notebooks`, `/api/notes`, `/api/search`) to use them while preserving their existing contracts.
+  - Updated `vite.config.js` with clean routes and build entrypoints for `/profile` and `/docs`, plus a build asset hook emitting `dist/docs/openapi.yaml`.
+
 ## [2027-01-01]
 
 ### Changed

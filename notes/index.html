@@ -103,10 +103,12 @@
                   <span>＋</span>New notebook
                 </button>
                 <div class="account-bar" x-show="user">
-                  <div class="account-info" :title="userEmail">
+                  <a href="/profile" class="account-info account-link"
+                    :title="userEmail ? userEmail + ' — Profile & API key' : 'Profile & API key'"
+                    aria-label="Profile and API key">
                     <span class="account-avatar" aria-hidden="true" x-text="userInitial"></span>
                     <span class="account-email" x-text="userDisplayName"></span>
-                  </div>
+                  </a>
                   <button type="button" class="logout-button" @click="logout" :disabled="loggingOut"
                     aria-label="Log out" title="Log out">
                     <span x-text="loggingOut ? '…' : 'Log out'"></span>
