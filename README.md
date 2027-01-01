@@ -44,7 +44,7 @@ On Netlify Deploy Previews and production deploys, migrations apply automaticall
 2. Configure the consent screen / branding if you haven't already, and ensure `openid`, `.../auth/userinfo.email`, and `.../auth/userinfo.profile` scopes are enabled under **Data Access**.
 3. Create (or update) a **Web application** client and add your **Authorized JavaScript origins**:
    - `http://localhost:5173`
-   - `https://uninotes-web.netlify.app` *(plus any custom domain)*
+   - `https://uninote.raymondcamden.com`
 4. Copy the **Client ID** into `VITE_GOOGLE_CLIENT_ID` (scoped to both **Builds** and **Functions** on Netlify).
 
 ---

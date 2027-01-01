@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [2027-01-01]
 
 ### Changed
+- **Custom domain migration**:
+  - Added a forced `301` redirect in `netlify.toml` from `https://uninotes-web.netlify.app/*` to `https://uninote.raymondcamden.com/:splat`.
+  - Updated the production Google OAuth Authorized JavaScript origin example in `README.md` to `https://uninote.raymondcamden.com`.
 - **Migrated backend from Supabase to Netlify Database & Netlify Functions**:
   - Provisioned managed Postgres via `@netlify/database` with file-based SQL migrations in `netlify/database/migrations/` (`users`, `sessions`, `notebooks`, `notes` with stored `fts` `tsvector` + `GIN` index and `updated_at` trigger, and `login_events`).
   - Replaced Supabase Auth with server-verified Google Identity Services ID tokens (`jose` JWKS + SHA-256 nonce verification) and SHA-256-hashed `HttpOnly` session cookies backed by `public.sessions` (`/api/auth/google`, `/api/auth/session`, `/api/auth/logout`).

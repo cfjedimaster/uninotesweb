@@ -6,3 +6,9 @@
 
 [functions]
   node_bundler = "esbuild"
+
+[[redirects]]
+  from = "https://uninotes-web.netlify.app/*"
+  to = "https://uninote.raymondcamden.com/:splat"
+  status = 301
+  force = true
