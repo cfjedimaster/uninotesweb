@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2027-01-01]
+
+### Changed
+- **Migrated backend from Supabase to Netlify Database & Netlify Functions**:
+  - Provisioned managed Postgres via `@netlify/database` with file-based SQL migrations in `netlify/database/migrations/` (`users`, `sessions`, `notebooks`, `notes` with stored `fts` `tsvector` + `GIN` index and `updated_at` trigger, and `login_events`).
+  - Replaced Supabase Auth with server-verified Google Identity Services ID tokens (`jose` JWKS + SHA-256 nonce verification) and SHA-256-hashed `HttpOnly` session cookies backed by `public.sessions` (`/api/auth/google`, `/api/auth/session`, `/api/auth/logout`).
+  - Moved notebook CRUD, note CRUD, and full-text search behind user-scoped Netlify Functions (`/api/notebooks`, `/api/notes`, `/api/search`) with origin CSRF validation.
+  - Simplified `/api/admin-stats` to query Netlify Database directly using `ADMIN_PASSWORD`, removing the bcrypt-gated RPC and `ADMIN_STATS_TOKEN`.
+  - Added `@netlify/vite-plugin` to `vite.config.js` so `npm run dev` emulates Netlify Functions and local Netlify Database on `http://localhost:5173`.
+  - Added the Netlify JSON `$schema` reference to `netlify.toml`.
+
+### Removed
+- Removed `@supabase/supabase-js`, `src/lib/supabase.js`, `supabase/schema.sql`, and all Supabase environment variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `ADMIN_STATS_TOKEN`).
+
 ## [2026-11-11]
 
 ### Added
