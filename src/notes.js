@@ -12,7 +12,7 @@ import {
   searchNotes,
   updateNote
 } from './lib/db.js'
-import { isSupabaseConfigured, supabase } from './lib/supabase.js'
+import { getSession, signOut } from './lib/auth.js'
 import { getResolvedTheme, setThemePreference, subscribeThemeChanges } from './lib/theme.js'
 
 function attachDialogLightDismissFallbacks() {
@@ -130,40 +130,15 @@ Alpine.data('uninote', () => ({
 
     attachDialogLightDismissFallbacks()
 
-    if (!isSupabaseConfigured || !supabase) {
+    const user = await getSession()
+    if (!user) {
       window.location.replace('/login')
       return
     }
 
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
-    const searchParams = new URLSearchParams(window.location.search)
-    const oauthError = searchParams.get('error_description') || hashParams.get('error_description')
-    if (oauthError) {
-      window.location.replace(`/login?error_description=${encodeURIComponent(oauthError)}`)
-      return
-    }
-
-    const { data, error } = await supabase.auth.getSession()
-    if (error || !data?.session) {
-      window.location.replace('/login')
-      return
-    }
-
-    if (window.location.hash.includes('access_token') || window.location.search.includes('code=')) {
-      window.history.replaceState(null, '', window.location.pathname)
-    }
-
-    this.user = data.session.user
+    this.user = user
     this.authReady = true
     this.$nextTick(() => this.setupResponsiveLayout())
-
-    supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || !session) {
-        window.location.replace('/')
-      } else {
-        this.user = session.user
-      }
-    })
 
     try {
       const initialNotebooks = await getNotebooks()
@@ -193,9 +168,7 @@ Alpine.data('uninote', () => ({
       console.error('Unable to flush pending changes before logout:', error)
     }
 
-    if (supabase) {
-      await supabase.auth.signOut()
-    }
+    await signOut()
     window.location.replace('/')
   },
 
