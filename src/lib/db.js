@@ -1,26 +1,30 @@
-import { supabase } from './supabase.js'
-
-function requireClient() {
-  if (!supabase) {
-    throw new Error('Supabase is not configured. Check VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.')
+async function apiRequest(path, { method = 'GET', body } = {}) {
+  const headers = { Accept: 'application/json' }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
   }
-  return supabase
+
+  const response = await fetch(path, {
+    method,
+    credentials: 'same-origin',
+    headers,
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+  })
+
+  if (response.status === 401) {
+    window.location.replace('/login')
+    throw new Error('Your session has expired. Please sign in again.')
+  }
+
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(payload?.error || 'Request failed. Please try again.')
+  }
+  return payload
 }
 
 export async function getNotebooks() {
-  const client = requireClient()
-  const { data, error } = await client
-    .from('notebooks')
-    .select('id, name, created_at, notes(count)')
-    .order('created_at', { ascending: true })
-
-  if (error) throw error
-
-  return (data ?? []).map(row => ({
-    id: row.id,
-    name: row.name,
-    noteCount: Number(row.notes?.[0]?.count ?? 0)
-  }))
+  return apiRequest('/api/notebooks')
 }
 
 export async function ensurePersonalNotebookSeeded(userId, notebooks) {
@@ -53,129 +57,56 @@ export async function ensurePersonalNotebookSeeded(userId, notebooks) {
 }
 
 export async function getNotes(notebookId) {
-  const client = requireClient()
-  const { data, error } = await client
-    .from('notes')
-    .select('id, notebook_id, title, content, created_at, updated_at')
-    .eq('notebook_id', notebookId)
-    .order('updated_at', { ascending: false })
-    .order('id', { ascending: false })
-
-  if (error) throw error
-
-  return (data ?? []).map(row => ({
-    id: row.id,
-    notebookId: row.notebook_id,
-    title: row.title ?? '',
-    content: row.content ?? '',
-    created: row.created_at,
-    updatedAt: row.updated_at
-  }))
+  return apiRequest(`/api/notes?notebookId=${encodeURIComponent(notebookId)}`)
 }
 
 export async function searchNotes(query) {
-  const client = requireClient()
   const trimmed = typeof query === 'string' ? query.trim() : ''
   if (!trimmed) return []
-
-  const { data, error } = await client
-    .from('notes')
-    .select('id, notebook_id, title, content, created_at, updated_at')
-    .textSearch('fts', trimmed, { type: 'websearch', config: 'english' })
-    .order('updated_at', { ascending: false })
-    .order('id', { ascending: false })
-
-  if (error) throw error
-
-  return (data ?? []).map(row => ({
-    id: row.id,
-    notebookId: row.notebook_id,
-    title: row.title ?? '',
-    content: row.content ?? '',
-    created: row.created_at,
-    updatedAt: row.updated_at
-  }))
+  return apiRequest(`/api/search?q=${encodeURIComponent(trimmed)}`)
 }
 
 export async function addNotebook({ name }) {
-  const client = requireClient()
   const trimmed = typeof name === 'string' ? name.trim() : ''
   if (!trimmed) {
     throw new Error('Notebook name is required.')
   }
-
-  const { data, error } = await client
-    .from('notebooks')
-    .insert({ name: trimmed })
-    .select('id, name')
-    .single()
-
-  if (error) throw error
-  return data
+  return apiRequest('/api/notebooks', {
+    method: 'POST',
+    body: { name: trimmed }
+  })
 }
 
 export async function addNote({ notebookId, title, content }) {
-  const client = requireClient()
   if (!notebookId || typeof title !== 'string' || typeof content !== 'string') {
     throw new Error('A notebook, title, and note body are required.')
   }
-
-  const { data, error } = await client
-    .from('notes')
-    .insert({
-      notebook_id: notebookId,
-      title,
-      content
-    })
-    .select('id, title, content, created_at, updated_at')
-    .single()
-
-  if (error) throw error
-
-  return {
-    id: data.id,
-    title: data.title,
-    content: data.content,
-    created: data.created_at,
-    updatedAt: data.updated_at
-  }
+  return apiRequest('/api/notes', {
+    method: 'POST',
+    body: { notebookId, title, content }
+  })
 }
 
 export async function updateNote({ id, title, content }) {
-  const client = requireClient()
   if (!id || typeof title !== 'string' || typeof content !== 'string') {
     throw new Error('A note, title, and note body are required.')
   }
-
-  const { data, error } = await client
-    .from('notes')
-    .update({ title, content })
-    .eq('id', id)
-    .select('updated_at')
-    .single()
-
-  if (error) throw error
-  return { updatedAt: data.updated_at }
+  return apiRequest(`/api/notes/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: { title, content }
+  })
 }
 
 export async function deleteNote({ id }) {
-  const client = requireClient()
-  const { error } = await client
-    .from('notes')
-    .delete()
-    .eq('id', id)
-
-  if (error) throw error
+  await apiRequest(`/api/notes/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  })
   return true
 }
 
 export async function deleteNotebook({ id }) {
-  const client = requireClient()
-  const { error } = await client
-    .from('notebooks')
-    .delete()
-    .eq('id', id)
-
-  if (error) throw error
+  await apiRequest(`/api/notebooks/${encodeURIComponent(id)}`, {
+    method: 'DELETE'
+  })
   return true
 }

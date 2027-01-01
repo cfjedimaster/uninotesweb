@@ -1,13 +1,13 @@
 import './styles/theme.css'
 import './styles/login.css'
 import Alpine from 'alpinejs'
-import { isSupabaseConfigured, supabase } from './lib/supabase.js'
+import {
+  getSession,
+  googleClientId,
+  hasGoogleClientId,
+  signInWithGoogleCredential
+} from './lib/auth.js'
 import { getResolvedTheme, setThemePreference, subscribeThemeChanges } from './lib/theme.js'
-
-const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim()
-const hasGoogleClientId = Boolean(
-  googleClientId && !googleClientId.includes('your-google-client-id')
-)
 
 function readAuthErrorFromUrl() {
   const searchParams = new URLSearchParams(window.location.search)
@@ -78,12 +78,11 @@ Alpine.data('loginPage', () => ({
   gisReady: false,
   gisFailed: false,
   rawNonce: '',
-  configured: isSupabaseConfigured,
   hasClientId: hasGoogleClientId,
   theme: getResolvedTheme(),
-  errorMessage: isSupabaseConfigured
+  errorMessage: hasGoogleClientId
     ? readAuthErrorFromUrl()
-    : 'Sign-in is not configured yet.',
+    : 'Google sign-in is not configured yet.',
 
   setTheme(nextTheme) {
     this.theme = setThemePreference(nextTheme)
@@ -100,20 +99,19 @@ Alpine.data('loginPage', () => ({
       }
     })
 
-    if (isSupabaseConfigured && supabase) {
-      const { data } = await supabase.auth.getSession()
-      if (data?.session) {
-        window.location.replace('/notes')
-        return
-      }
+    const user = await getSession()
+    if (user) {
+      window.location.replace('/notes')
+      return
     }
 
     this.ready = true
 
-    if (isSupabaseConfigured && hasGoogleClientId) {
+    if (hasGoogleClientId) {
       const loaded = await waitForGoogleScript()
       if (!loaded) {
         this.gisFailed = true
+        this.errorMessage = 'Google sign-in could not load. Please check your connection or ad blocker and try again.'
         return
       }
       await this.setupGoogleIdentity({ triggerPrompt: true })
@@ -167,7 +165,7 @@ Alpine.data('loginPage', () => ({
   },
 
   async handleGoogleCredential(response) {
-    if (!supabase || this.loading) return
+    if (this.loading) return
     if (!response?.credential) {
       this.errorMessage = 'No sign-in credential was returned. Please try again.'
       return
@@ -176,40 +174,19 @@ Alpine.data('loginPage', () => ({
     this.loading = true
     this.errorMessage = ''
 
-    const { error } = await supabase.auth.signInWithIdToken({
-      provider: 'google',
-      token: response.credential,
-      nonce: this.rawNonce
-    })
-
-    if (error) {
+    try {
+      await signInWithGoogleCredential(response.credential, this.rawNonce)
+      window.location.replace('/notes')
+    } catch (error) {
       console.error('ID token sign-in error:', error)
-      this.errorMessage = error.message || 'Unable to complete sign-in. Please try again.'
+      this.errorMessage = error?.message || 'Unable to complete sign-in. Please try again.'
       this.loading = false
       await this.setupGoogleIdentity({ triggerPrompt: false })
-      return
     }
-
-    window.location.replace('/notes')
   },
 
-  async signInWithOAuthFallback() {
-    if (!supabase || this.loading) return
-    this.loading = true
-    this.errorMessage = ''
-
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/notes`
-      }
-    })
-
-    if (error) {
-      console.error('OAuth sign-in error:', error)
-      this.errorMessage = error.message || 'Unable to start sign-in. Please try again.'
-      this.loading = false
-    }
+  reloadSignIn() {
+    window.location.reload()
   }
 }))
 
